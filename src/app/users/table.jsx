@@ -37,6 +37,15 @@ export function UsersTable(props) {
     handleEditDiaglog();
   };
 
+  const deleteUser = async (userId) => {
+    await fetch(`/api/users/${userId}`, {
+      method: "DELETE",
+    });
+
+    const newUsers = data.filter((user) => user.id !== userId);
+    setData(newUsers);
+  };
+
   return (
     <div className="w-full">
       <div className="flex items-center py-4">
@@ -90,7 +99,9 @@ export function UsersTable(props) {
                       <DropdownMenuItem onClick={() => editUser(user)}>
                         Edit
                       </DropdownMenuItem>
-                      <DropdownMenuItem>Delete</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => deleteUser(user.id)}>
+                        Delete
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableHead>
@@ -101,11 +112,10 @@ export function UsersTable(props) {
       </div>
       {selectedUser ? (
         <EditUserDialog
-          data={data}
-          isEditDialogOpen={isEditDialogOpen}
-          handleEditDiaglog={handleEditDiaglog}
-          selectedUser={selectedUser}
           setData={setData}
+          isEditDialogOpen={isEditDialogOpen}
+          selectedUser={selectedUser}
+          handleEditDiaglog={handleEditDiaglog}
         />
       ) : null}
     </div>

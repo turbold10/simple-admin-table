@@ -43,8 +43,8 @@ const Users = () => {
       <UserCreateDialog
         data={data}
         setData={setData}
-        open={createModalOpen}
-        onClose={setCreateModalOpen}
+        createModalOpen={createModalOpen}
+        setCreateModalOpen={setCreateModalOpen}
       />
     </div>
   );
