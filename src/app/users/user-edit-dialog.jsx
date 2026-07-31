@@ -5,6 +5,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,43 +16,35 @@ export const EditUserDialog = ({
   handleEditDiaglog,
   selectedUser,
   setData,
+  data,
 }) => {
-  const [inputValues, setInputValues] = useState({
-    firstname: selectedUser.firstname,
-    lastname: selectedUser.lastname,
-    email: selectedUser.email,
-  });
-
-  const handleInputValues = (event) => {
-    const { name, value } = event.target;
-
-    if (name === "firstname") {
-      setInputValues({ ...inputValues, firstname: value });
-    }
-    if (name === "email") {
-      setInputValues({ ...inputValues, email: value });
-    }
-    if (name === "lastname") {
-      setInputValues({ ...inputValues, lastname: value });
-    }
-  };
-
+  const [firstname, setFirstname] = useState(selectedUser.firstname);
+  const [lastname, setLastname] = useState(selectedUser.lastname);
+  const [email, setEmail] = useState(selectedUser.email);
+  const userId = selectedUser.id;
   const editUser = async () => {
-    await fetch(`/api/users/${selectedUser.id}`, {
+    const resJSON = await fetch(`api/users/${userId}`, {
       method: "PUT",
-      body: JSON.stringify(inputValues),
+      body: JSON.stringify({
+        firstname: firstname,
+        lastname: lastname,
+        email: email,
+      }),
     });
-
-    const userJSON = await fetch("/api/users", { method: "GET" });
-    const users = await userJSON.json();
-
-    setData(users);
-
+    setData([
+      ...data,
+      {
+        firstname: firstname,
+        lastname: lastname,
+        email: email,
+      },
+    ]);
+  };
+  const a = () => {
     handleEditDiaglog();
   };
-
   return (
-    <Dialog open={isEditDialogOpen} onOpenChange={handleEditDiaglog}>
+    <Dialog open={isEditDialogOpen}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Edit user</DialogTitle>
@@ -61,27 +54,24 @@ export const EditUserDialog = ({
             <Label htmlFor="firstname">Firstname</Label>
             <Input
               id="firstname"
-              value={inputValues.firstname}
-              name="firstname"
-              onChange={(e) => handleInputValues(e)}
+              value={firstname}
+              onChange={(e) => setFirstname(e.target.value)}
             />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="lastname">Lastname</Label>
             <Input
               id="lastname"
-              name="lastname"
-              value={inputValues.lastname}
-              onChange={(e) => handleInputValues(e)}
+              value={lastname}
+              onChange={(e) => setLastname(e.target.value)}
             />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
-              name="email"
-              value={inputValues.email}
-              onChange={(e) => handleInputValues(e)}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
         </div>
@@ -89,7 +79,7 @@ export const EditUserDialog = ({
           <Button variant="outline" type="button" onClick={handleEditDiaglog}>
             Cancel
           </Button>
-          <Button type="submit" onClick={() => editUser()}>
+          <Button type="submit" onClick={editUser}>
             Save
           </Button>
         </DialogFooter>
